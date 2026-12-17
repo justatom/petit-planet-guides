@@ -5,6 +5,43 @@
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const SITE = "https://miracleparade.com";
+const ICON_BASE = "https://cdn.miracleparade.com/icons/";
+
+/**
+ * Render a ```plots block: legend lines "KEY /gallery/slug icon.webp Label",
+ * then "---", then a grid of KEYs separated by spaces.
+ * resolveIcon(file) may return an entry id so legend items open its details.
+ */
+function renderPlots(lines, resolveIcon) {
+  const sep = lines.findIndex((l) => l.trim() === "---");
+  if (sep < 0) return null;
+  const legend = new Map();
+  for (const line of lines.slice(0, sep)) {
+    const m = /^\s*(\S+)\s+(\S+)\s+(\S+\.(?:webp|png|jpe?g|gif))\s+(.+?)\s*$/i.exec(line);
+    if (m) legend.set(m[1], { icon: ICON_BASE + m[3], label: m[4], id: resolveIcon?.(m[3]) || null });
+  }
+  const rows = lines.slice(sep + 1).map((l) => l.trim()).filter(Boolean).map((l) => l.split(/\s+/));
+  if (!rows.length) return null;
+  const cols = Math.max(...rows.map((r) => r.length));
+  const cells = rows
+    .flatMap((r) => Array.from({ length: cols }, (_, i) => r[i] ?? ""))
+    .map((k) => {
+      const it = legend.get(k);
+      return it
+        ? `<span class="plot" title="${it.label}"><img src="${it.icon}" alt="${it.label}" loading="lazy"></span>`
+        : `<span class="plot empty"></span>`;
+    })
+    .join("");
+  const keys = [...legend.values()]
+    .map((it) => {
+      const inner = `<img src="${it.icon}" alt="" loading="lazy"><span>${it.label}</span>`;
+      return it.id
+        ? `<a class="plot-key" href="#" data-open="${it.id}">${inner}</a>`
+        : `<span class="plot-key">${inner}</span>`;
+    })
+    .join("");
+  return `<figure class="plots"><div class="plot-grid" style="--cols:${cols}">${cells}</div><figcaption class="plot-legend">${keys}</figcaption></figure>`;
+}
 
 function fixUrl(url) {
   url = url.trim();
@@ -50,7 +87,7 @@ const splitRow = (line) =>
     .split("|")
     .map((c) => c.trim());
 
-export function renderMarkdown(md) {
+export function renderMarkdown(md, { resolveIcon } = {}) {
   const lines = esc(md || "").replace(/\r\n?/g, "\n").split("\n");
   const out = [];
   const toc = [];
@@ -62,19 +99,24 @@ export function renderMarkdown(md) {
     if (/^\s*$/.test(line)) { i++; continue; }
 
     if (line.startsWith("```")) {
+      const lang = line.slice(3).trim().toLowerCase();
       const buf = [];
       i++;
       while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
       i++;
-      out.push(`<pre><code>${buf.join("\n")}</code></pre>`);
+      const plots = lang === "plots" ? renderPlots(buf, resolveIcon) : null;
+      out.push(plots || `<pre><code>${buf.join("\n")}</code></pre>`);
       continue;
     }
 
     const h = /^(#{1,6})\s+(.*)$/.exec(line);
     if (h) {
       const level = Math.min(h[1].length + 1, 6); // shift: page title is h1
-      const html = inline(h[2]);
-      const id = slugify(h[2]);
+      // "## Title {#custom-id}" sets the anchor id
+      const custom = /\s*\{#([\w-]+)\}\s*$/.exec(h[2]);
+      const text = custom ? h[2].slice(0, custom.index) : h[2];
+      const html = inline(text);
+      const id = custom ? custom[1] : slugify(text);
       if (level <= 3) toc.push({ id, level, text: html.replace(/<[^>]+>/g, "") });
       out.push(`<h${level} id="${id}">${html}</h${level}>`);
       i++;

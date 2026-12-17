@@ -1306,7 +1306,11 @@ async function renderGuide(slug) {
   if (!g) { main.innerHTML = `<div class="empty"><div class="empty-emoji">🔭</div><p>${esc(t("noResults"))}</p><a class="btn" href="#/guides">${esc(t("guides"))}</a></div>`; return; }
   const hasTh = g.md && g.md.length > 1;
   const md = S.lang === "th" && hasTh ? g.md[1] : g.md?.[0] || "";
-  const { html, toc } = renderMarkdown(md);
+  if (!S.iconIndex) {
+    S.iconIndex = new Map();
+    for (const e of S.db.entries) if (e.i && !S.iconIndex.has(e.i)) S.iconIndex.set(e.i, e.id);
+  }
+  const { html, toc } = renderMarkdown(md, { resolveIcon: (file) => S.iconIndex.get(file) });
   document.title = `${L(g.n)} · ${t("appName")}`;
   main.innerHTML = `<section class="page page-guide a-indigo">
     <a class="link-btn back" href="#/guides">← ${esc(t("guides"))}</a>
