@@ -1,5 +1,6 @@
 import { UI, FACET, ENUM, ORDER, MONTHS } from "./i18n.js";
-import { CODES, EVENTS, TIPS, GAME_INFO, SERVERS, RESOURCES, CONTENT_UPDATED } from "./content.js";
+import { CODES, EVENTS, GAME_INFO, SERVERS, RESOURCES, CONTENT_UPDATED } from "./content.js";
+import { TIPS, TIP_CATS, TIP_SOURCES, TIP_SOURCE_TYPES } from "./tips.js";
 import { renderMarkdown } from "./markdown.js";
 
 // ---------------------------------------------------------------- state
@@ -38,6 +39,7 @@ const SECTIONS = [
 ];
 const PAGES = [
   { key: "guides", emoji: "📖", accent: "indigo" },
+  { key: "tips", emoji: "💡", accent: "sun" },
   { key: "events", emoji: "🎉", accent: "gold" },
 ];
 const SECTION_BY_KEY = Object.fromEntries(SECTIONS.map((s) => [s.key, s]));
@@ -232,6 +234,7 @@ function renderShell() {
     ...SECTIONS.map((s) => item(s.key, s.emoji, t(s.key), cnt(s))),
     `<div class="nav-sep"></div>`,
     item("guides", "📖", t("guides"), S.guides?.length ?? null),
+    item("tips", "💡", t("tips"), TIPS.length),
     item("events", "🎉", t("events")),
     item("saved", "⭐", t("saved"), S.fav.size || null),
   ].join("");
@@ -278,9 +281,10 @@ function renderPage(pageKey, parts, params) {
   else if (pageKey === "guides") renderGuides();
   else if (pageKey.startsWith("guide:")) renderGuide(parts[1]);
   else if (pageKey === "events") main.innerHTML = eventsHTML();
+  else if (pageKey === "tips") renderTips(params);
   else if (pageKey === "saved") renderSaved();
   else main.innerHTML = homeHTML();
-  const titleKey = pageKey === "home" ? null : SECTION_BY_KEY[pageKey] || ["search", "guides", "events", "saved"].includes(pageKey) ? pageKey : null;
+  const titleKey = pageKey === "home" ? null : SECTION_BY_KEY[pageKey] || ["search", "guides", "tips", "events", "saved"].includes(pageKey) ? pageKey : null;
   document.title = titleKey ? `${t(titleKey)} · ${t("appName")}` : t("appName");
   if (pageKey === "home") bindHome();
   tickCountdowns();
@@ -855,22 +859,28 @@ function refreshSearch() {
     bySec.set(k, (bySec.get(k) || 0) + 1);
   }
   const ghits = guideSearch(q);
-  const tabs = [["all", "✨", t("all"), hits.length + ghits.length]];
+  const thits = tipSearch(q);
+  const tabs = [["all", "✨", t("all"), hits.length + ghits.length + thits.length]];
   for (const s of [...SECTIONS, { key: "events", emoji: "🎉" }]) if (bySec.get(s.key)) tabs.push([s.key, s.emoji, t(s.key), bySec.get(s.key)]);
   if (ghits.length) tabs.push(["guides", "📖", t("guides"), ghits.length]);
+  if (thits.length) tabs.push(["tips", "💡", t("tips"), thits.length]);
   if (!tabs.some((x) => x[0] === st.kind)) st.kind = "all";
   $("#kindTabs").innerHTML = tabs
     .map(([k, e, l, n]) => `<button class="ktab ${st.kind === k ? "on" : ""}" data-kind="${k}">${e} ${esc(l)} <span class="cnt">${fmt(n)}</span></button>`)
     .join("");
   const showGuides = st.kind === "all" || st.kind === "guides";
-  $("#guideHits").innerHTML = showGuides && ghits.length
-    ? `<div class="guide-hits">${ghits.slice(0, st.kind === "guides" ? 50 : 4).map(guideCardHTML).join("")}</div>`
-    : "";
-  st.result = st.kind === "guides" ? [] : hits.filter((e) => st.kind === "all" || sectionOf(e).key === st.kind);
-  $("#countLine").textContent = st.kind === "guides" ? "" : t("results", { n: fmt(st.result.length) });
+  const showTips = st.kind === "all" || st.kind === "tips";
+  const textOnly = st.kind === "guides" || st.kind === "tips";
+  $("#guideHits").innerHTML =
+    (showGuides && ghits.length ? `<div class="guide-hits">${ghits.slice(0, st.kind === "guides" ? 50 : 4).map(guideCardHTML).join("")}</div>` : "") +
+    (showTips && thits.length
+      ? `<div class="tip-grid">${thits.slice(0, st.kind === "tips" ? 80 : 3).map((tp) => tipCardHTML(tp, q)).join("")}</div>${st.kind === "all" && thits.length > 3 ? `<p><button class="link-btn" data-kind="tips">💡 ${esc(t("seeAll"))}: ${esc(t("tips"))} (${fmt(thits.length)}) →</button></p>` : ""}`
+      : "");
+  st.result = textOnly ? [] : hits.filter((e) => st.kind === "all" || sectionOf(e).key === st.kind);
+  $("#countLine").textContent = textOnly ? "" : t("results", { n: fmt(st.result.length) });
   st.shown = 0;
   $("#results").className = `results ${S.view}`;
-  $("#results").innerHTML = st.result.length || ghits.length ? "" : `<div class="empty"><div class="empty-emoji">🔭</div><p>${esc(t("noResults"))}</p></div>`;
+  $("#results").innerHTML = st.result.length || ghits.length || thits.length ? "" : `<div class="empty"><div class="empty-emoji">🔭</div><p>${esc(t("noResults"))}</p></div>`;
   appendResults();
 }
 
@@ -1072,7 +1082,7 @@ function sheetHTML(e) {
 function tilesHTML() {
   const counts = S.db.meta.counts;
   const tiles = [...SECTIONS, ...PAGES].map((s) => {
-    const n = s.kinds ? s.kinds.reduce((a, k) => a + (counts[k] || 0), 0) : s.key === "guides" ? S.guides?.length || 49 : null;
+    const n = s.kinds ? s.kinds.reduce((a, k) => a + (counts[k] || 0), 0) : s.key === "guides" ? S.guides?.length || 49 : s.key === "tips" ? TIPS.length : null;
     return `<a class="tile a-${s.accent}" href="#/${s.key}">
       <span class="tile-emoji">${s.emoji}</span>
       <span class="tile-name">${esc(t(s.key))}</span>
@@ -1137,7 +1147,8 @@ function homeHTML() {
       </div>
       <div class="panel">
         <h3>💡 ${esc(t("tips"))}</h3>
-        <ul class="tips">${TIPS.slice(0, 5).map((tp) => `<li>${esc(L(tp))}</li>`).join("")}</ul>
+        <ul class="tips">${tipsOfTheDay(4).map((tp) => `<li><span class="tip-em" title="${esc(L(TIP_CAT[tp.c].n))}">${TIP_CAT[tp.c].emoji}</span> ${esc(L(tp.t))}</li>`).join("")}</ul>
+        <a class="btn" href="#/tips">${esc(t("tipsAll"))} (${fmt(TIPS.length)}) →</a>
       </div>
     </div>
 
@@ -1246,6 +1257,117 @@ function eventsHTML() {
     <h2 class="sec-h">🏪 ${esc(t("shops"))}</h2>
     <div class="results grid">${shops.map((e) => cardHTML(e, "events")).join("")}</div>
   </section>`;
+}
+
+// ---------------------------------------------------------------- tips
+const TIP_CAT = Object.fromEntries(TIP_CATS.map((c) => [c.key, c]));
+TIPS.forEach((tp, i) => {
+  tp._i = i;
+  tp._h = norm([...tp.t, ...TIP_CAT[tp.c].n, ...tp.s.map((k) => TIP_SOURCES[k].n)].join(" "));
+});
+function tipSearch(q, list = TIPS) {
+  const { tokens } = queryTokens(q);
+  if (!tokens.length) return list;
+  return list.filter((tp) => tokens.every((tok) => tp._h.includes(tok)));
+}
+/** A different handful each day, the same for everyone that day. */
+function tipsOfTheDay(n) {
+  const day = Math.floor((Date.now() + 8 * 3600e3 - 6 * 3600e3) / 864e5);
+  const score = (i) => ((i + 1) * 2654435761 + day * 40503) % 4294967296;
+  return [...TIPS].sort((a, b) => score(a._i) - score(b._i)).slice(0, n);
+}
+function highlight(text, q) {
+  const safe = esc(text);
+  const toks = queryTokens(q).tokens.filter((x) => x.length >= 2);
+  if (!toks.length) return safe;
+  const re = new RegExp(`(${toks.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return safe.replace(re, "<mark>$1</mark>");
+}
+function tipCardHTML(tp, q = "") {
+  const c = TIP_CAT[tp.c];
+  const guide = tp.g && (S.guides?.find((g) => g.s === tp.g));
+  const links = [
+    tp.g ? `<a class="tip-link" href="#/guides/${esc(tp.g)}">📖 ${esc(guide ? L(guide.n) : t("readGuide"))}</a>` : "",
+    tp.l ? `<a class="tip-link" href="${esc(tp.l[0])}">🔗 ${esc(L(tp.l[1]))}</a>` : "",
+  ].join("");
+  const srcs = tp.s.map((k) => `<a href="${esc(TIP_SOURCES[k].u)}" target="_blank" rel="noopener">${esc(TIP_SOURCES[k].n)}</a>`).join(" · ");
+  return `<article class="tip-card a-${c.accent}">
+    <div class="tip-top"><span class="tip-cat">${c.emoji} ${esc(L(c.n))}</span>${
+      tp.ok ? `<span class="tip-badge ok">✓ ${esc(t("tipVerified"))}</span>` : `<span class="tip-badge com">👥 ${esc(t("tipCommunity"))}</span>`
+    }</div>
+    <p class="tip-text">${highlight(L(tp.t), q)}</p>
+    ${links ? `<div class="tip-links">${links}</div>` : ""}
+    <p class="tip-src">${esc(t("tipSource"))}: ${srcs}</p>
+  </article>`;
+}
+function renderTips(params) {
+  const st = {
+    q: params.get("q") || "",
+    cat: TIP_CAT[params.get("cat")] ? params.get("cat") : "all",
+    src: TIP_SOURCE_TYPES[params.get("src")] ? params.get("src") : "all",
+    ok: params.get("ok") === "1",
+  };
+  $("#main").innerHTML = `<section class="page page-tips a-sun">
+    <div class="page-head"><div class="ph-emoji a-sun">💡</div><div><h1>${esc(t("tips"))}</h1><p>${esc(t("tipsDesc"))}</p></div></div>
+    <div class="toolbar">
+      <label class="search-box"><span class="sb-icon">🔎</span><input id="tq" type="search" autocomplete="off" value="${esc(st.q)}" placeholder="${esc(t("searchIn", { x: t("tips") }))}"></label>
+      <button class="toggle ${st.ok ? "on" : ""}" id="tipOk" aria-pressed="${st.ok}">✓ ${esc(t("tipVerifiedOnly"))}</button>
+    </div>
+    <div class="kind-tabs" id="tipCats" role="group" aria-label="${esc(t("tips"))}"></div>
+    <div class="kind-tabs small" id="tipSrcs" role="group" aria-label="${esc(t("tipSource"))}"></div>
+    <div class="count-line" id="tipCount"></div>
+    <div class="tip-grid" id="tipList"></div>
+    <p class="tip-note">${esc(t("tipsNote"))}</p>
+  </section>`;
+  const sync = () =>
+    setParams((p) => {
+      st.q ? p.set("q", st.q) : p.delete("q");
+      st.cat !== "all" ? p.set("cat", st.cat) : p.delete("cat");
+      st.src !== "all" ? p.set("src", st.src) : p.delete("src");
+      st.ok ? p.set("ok", "1") : p.delete("ok");
+    });
+  const pass = (tp, skip) =>
+    (skip === "cat" || st.cat === "all" || tp.c === st.cat) &&
+    (skip === "src" || st.src === "all" || tp.s.some((k) => TIP_SOURCES[k].t === st.src)) &&
+    (!st.ok || tp.ok);
+  const draw = () => {
+    const base = tipSearch(st.q);
+    const tab = (group, key, label, n) =>
+      `<button class="ktab ${st[group] === key ? "on" : ""}" data-${group}="${key}" aria-pressed="${st[group] === key}">${label} <span class="cnt">${fmt(n)}</span></button>`;
+    $("#tipCats").innerHTML = [
+      tab("cat", "all", `✨ ${esc(t("all"))}`, base.filter((tp) => pass(tp, "cat")).length),
+      ...TIP_CATS.map((c) => tab("cat", c.key, `${c.emoji} ${esc(L(c.n))}`, base.filter((tp) => tp.c === c.key && pass(tp, "cat")).length)),
+    ].join("");
+    $("#tipSrcs").innerHTML = [
+      tab("src", "all", `🌐 ${esc(t("allSources"))}`, base.filter((tp) => pass(tp, "src")).length),
+      ...Object.entries(TIP_SOURCE_TYPES).map(([k, n]) => tab("src", k, esc(L(n)), base.filter((tp) => tp.s.some((s) => TIP_SOURCES[s].t === k) && pass(tp, "src")).length)),
+    ].join("");
+    for (const row of [$("#tipCats"), $("#tipSrcs")]) {
+      const on = row.querySelector(".on");
+      if (on && on.dataset.cat !== "all" && on.dataset.src !== "all") row.scrollLeft = on.offsetLeft - row.offsetLeft - 16;
+    }
+    const list = base.filter((tp) => pass(tp));
+    $("#tipCount").textContent = t("results", { n: fmt(list.length) });
+    $("#tipList").innerHTML = list.length
+      ? list.map((tp) => tipCardHTML(tp, st.q)).join("")
+      : `<div class="empty"><div class="empty-emoji">🔭</div><p>${esc(t("noResults"))}</p></div>`;
+  };
+  let typing;
+  $("#tq").addEventListener("input", (ev) => {
+    clearTimeout(typing);
+    typing = setTimeout(() => { st.q = ev.target.value.trim(); sync(); draw(); }, 100);
+  });
+  $("#main > .page").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-cat], [data-src], #tipOk");
+    if (!b) return;
+    if (b.id === "tipOk") { st.ok = !st.ok; b.classList.toggle("on", st.ok); b.setAttribute("aria-pressed", st.ok); }
+    else if (b.dataset.cat) st.cat = b.dataset.cat;
+    else st.src = b.dataset.src;
+    sync();
+    draw();
+  });
+  draw();
+  ensureGuides().then(() => S.page === "tips" && draw());
 }
 
 // ---------------------------------------------------------------- guides

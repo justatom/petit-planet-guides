@@ -92,41 +92,6 @@ export const EVENTS = [
   },
 ];
 
-export const TIPS = [
-  [
-    "Trees are never cut down. Their drops, and dirt mounds dug with the Shovel, refill at the 06:00 daily reset.",
-    "ต้นไม้ไม่มีวันถูกตัดหมด ของที่ร่วงจากต้นไม้และกองดินที่ขุดด้วยพลั่วจะกลับมาเมื่อรีเซ็ตรายวันเวลา 06:00",
-  ],
-  [
-    "Every tool swing costs Strength. Shake trees or cook and eat a dish to refill it before a long gathering run.",
-    "การใช้เครื่องมือทุกครั้งใช้พลังกาย เขย่าต้นไม้หรือทำอาหารกินเพื่อเติมพลังก่อนออกเก็บของนานๆ",
-  ],
-  [
-    "Give each neighbor one gift a day and rotate two favorites; repeating the same gift every day makes them grumble.",
-    "ให้ของขวัญเพื่อนบ้านวันละ 1 ชิ้น และสลับของที่ชอบ 2 อย่าง ถ้าให้ของซ้ำทุกวันพวกเขาจะบ่น",
-  ],
-  [
-    "Keep a stack of each wood and ore. Raw materials sell for very little, while furniture and dishes sell for much more.",
-    "เก็บไม้และแร่ไว้อย่างละกอง วัตถุดิบดิบขายได้ราคาต่ำมาก แต่เฟอร์นิเจอร์และอาหารขายได้ดีกว่าหลายเท่า",
-  ],
-  [
-    "Save Tree Sap for neighbor house upgrades instead of selling it. Islet Surprise Boxes are the best source.",
-    "เก็บยางไม้ไว้อัปเกรดบ้านเพื่อนบ้านแทนการขาย กล่องเซอร์ไพรส์บนเกาะเป็นแหล่งที่ดีที่สุด",
-  ],
-  [
-    "Plump, Strange and Dreamcrown crops from your own field count as higher-quality ingredients in recipes.",
-    "พืชผลเกรดผลสมบูรณ์ แปลกตา และราชาพืชผลแดนฝันจากแปลงของคุณ นับเป็นวัตถุดิบคุณภาพสูงในสูตรอาหาร",
-  ],
-  [
-    "Keep two of each raw ingredient so you can test new dishes. The game hints whether the type, quality or appliance is wrong.",
-    "เก็บวัตถุดิบอย่างละ 2 ชิ้นไว้ทดลองเมนูใหม่ เกมจะบอกใบ้ว่าผิดที่ประเภท คุณภาพ หรือเครื่องครัว",
-  ],
-  [
-    "Neighbors are never in the gacha. Everyone can be invited for free through Starsea Voyages.",
-    "เพื่อนบ้านไม่อยู่ในกาชา ทุกคนชวนมาอยู่ได้ฟรีผ่านการเดินทางในทะเลดาว",
-  ],
-];
-
 export const GAME_INFO = [
   [["Release", "วันเปิดให้บริการ"], ["December 4, 2026 (09:00 UTC+8)", "4 ธันวาคม 2026 (09:00 UTC+8)"]],
   [["Platforms", "แพลตฟอร์ม"], ["PC (HoYoPlay, Epic Games Store), iOS, Android. Nintendo Switch 2 planned for 2027.", "PC (HoYoPlay, Epic Games Store), iOS, Android และ Nintendo Switch 2 ในปี 2027"]],
