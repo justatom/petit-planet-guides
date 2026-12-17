@@ -33,6 +33,16 @@ node scripts/build-data.mjs export.json # or use a saved copy
 
 This rewrites `data/db.json` and `data/guides.json`. Hand-written codes and events live in `assets/js/content.js`; community tips live in `assets/js/tips.js` (mark a tip `ok: 1` only when game data confirms it).
 
+### After editing CSS or JS / หลังแก้ไฟล์ CSS หรือ JS
+
+```bash
+node scripts/stamp-version.mjs
+```
+
+This adds `?v=<content hash>` to every CSS/JS URL (in `index.html` and the `import` lines), so visitors download a file again as soon as it changes and never mix old and new files. Run `node scripts/stamp-version.mjs --check` before committing; it fails when a stamp is out of date.
+
+สคริปต์นี้ใส่เลขเวอร์ชันต่อท้ายไฟล์ CSS/JS ทุกไฟล์ ผู้ใช้จะได้ไฟล์ใหม่ทันทีที่ไฟล์เปลี่ยน และไม่เกิดการโหลดไฟล์เก่าปนกับไฟล์ใหม่
+
 ## Project layout
 
 ```
@@ -42,6 +52,7 @@ assets/js/app.js        router, search, filters, views
 assets/js/i18n.js       EN/TH interface text and filter labels
 assets/js/content.js    redeem codes, events, game info
 assets/js/tips.js       community tips with sources (Tips & Tricks page)
+scripts/stamp-version.mjs  cache-busting ?v= stamps for CSS/JS
 assets/js/markdown.js   safe Markdown renderer for guides
 data/                   generated game data
 scripts/build-data.mjs  data builder

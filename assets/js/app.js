@@ -1,7 +1,7 @@
-import { UI, FACET, ENUM, ORDER, MONTHS } from "./i18n.js";
-import { CODES, EVENTS, GAME_INFO, SERVERS, RESOURCES, CONTENT_UPDATED } from "./content.js";
-import { TIPS, TIP_CATS, TIP_SOURCES, TIP_SOURCE_TYPES } from "./tips.js";
-import { renderMarkdown } from "./markdown.js";
+import { UI, FACET, ENUM, ORDER, MONTHS } from "./i18n.js?v=96854c5bd0";
+import { CODES, EVENTS, GAME_INFO, SERVERS, RESOURCES, CONTENT_UPDATED } from "./content.js?v=a3d2c0c18f";
+import { TIPS, TIP_CATS, TIP_SOURCES, TIP_SOURCE_TYPES } from "./tips.js?v=612976e770";
+import { renderMarkdown } from "./markdown.js?v=82a7863d22";
 
 // ---------------------------------------------------------------- state
 const LS = {
