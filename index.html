@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Petit Planet Guides</title>
+  <meta name="description" content="Unofficial bilingual (English / Thai) Petit Planet guide: neighbors, creatures, recipes, furniture, clothing, islets, codes and events with fast search and filters. คู่มือ Petit Planet ภาษาไทย ค้นหาง่าย">
+  <meta name="theme-color" content="#8b6cff">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.miracleparade.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500&family=Nunito:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Petit Planet Guides">
+      <img src="assets/img/favicon.svg" alt="" width="34" height="34">
+      <span id="brandName">Petit Planet Guides</span>
+    </a>
+    <div class="global-search">
+      <label class="search-box">
+        <span class="sb-icon">🔎</span>
+        <input id="gsearch" type="search" autocomplete="off" aria-label="Search" role="combobox" aria-controls="gsuggest">
+        <kbd>/</kbd>
+      </label>
+      <div class="suggest" id="gsuggest" hidden role="listbox"></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn mobile-only" id="searchBtn" type="button">🔎</button>
+      <button class="lang-btn" id="langBtn" type="button">ไทย</button>
+      <button class="icon-btn" id="themeBtn" type="button">🌙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Sections"></nav>
+    <div class="content">
+      <main id="main" tabindex="-1"></main>
+      <footer id="footer" class="footer"></footer>
+    </div>
+  </div>
+
+  <div class="drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <nav class="drawer-panel" id="drawerNav" aria-label="Sections"></nav>
+  </div>
+
+  <nav class="bottomnav" id="bottomnav" aria-label="Main"></nav>
+  <div id="sheet-root" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

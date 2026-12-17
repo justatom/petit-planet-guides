@@ -1,0 +1,10 @@
+{
+  "name": "Petit Planet Guides",
+  "short_name": "PP Guides",
+  "description": "Unofficial bilingual (EN/TH) Petit Planet guide",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fdf8ff",
+  "theme_color": "#8b6cff",
+  "icons": [{ "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
