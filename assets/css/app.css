@@ -96,11 +96,16 @@ h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.25; margin: 0 0 .
 .brand span { background: linear-gradient(90deg, #ff6fa8, #7b5cff 55%, #3fa4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .global-search { position: relative; flex: 1; max-width: 640px; }
 .top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-.lang-btn {
-  border: 2px solid var(--primary); background: var(--primary-soft); color: var(--primary);
-  font-weight: 800; border-radius: 999px; padding: 4px 14px; min-height: 38px;
+.lang-switch {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: var(--primary-soft); border: 2px solid var(--primary);
 }
-.lang-btn:hover { background: var(--primary); color: var(--primary-ink); }
+.lang-switch button {
+  border: 0; background: transparent; color: var(--primary); font-weight: 800;
+  border-radius: 999px; padding: 2px 12px; min-height: 32px; min-width: 44px; line-height: 1;
+}
+.lang-switch button:hover:not(.on) { background: var(--surface); }
+.lang-switch button.on { background: var(--primary); color: var(--primary-ink); box-shadow: 0 2px 6px rgba(80, 60, 170, .3); cursor: default; }
 .icon-btn {
   border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
   min-width: 40px; min-height: 40px; display: inline-grid; place-items: center; font-size: 1.05rem;
@@ -578,7 +583,13 @@ a.plot-key:hover span { color: var(--primary); text-decoration: underline; }
   .mobile-only { display: inline-grid !important; }
   .sidebar, .global-search { display: none; }
   .topbar { padding: 0 12px; gap: 8px; }
-  .brand { font-size: 1.05rem; }
+  .brand { font-size: 1rem; gap: 6px; min-width: 0; }
+  .brand img { width: 28px; height: 28px; }
+  .brand span { overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { gap: 6px; flex: none; }
+  #searchBtn { display: none !important; } /* bottom nav has Search */
+  .lang-switch button { padding: 2px 8px; min-width: 38px; min-height: 30px; }
+  .topbar .icon-btn { min-width: 36px; min-height: 36px; }
   #main { padding: 14px 12px calc(90px + env(safe-area-inset-bottom)); }
   .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .hero { padding: 26px 18px 22px; border-radius: 22px; }

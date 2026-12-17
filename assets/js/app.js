@@ -211,8 +211,12 @@ function renderShell() {
   document.documentElement.dataset.theme = S.theme;
   $("#brandName").textContent = t("appName");
   $("#gsearch").placeholder = t("searchPh");
-  $("#langBtn").textContent = S.lang === "th" ? "EN" : "ไทย";
-  $("#langBtn").title = t("lang");
+  $$("#langSwitch [data-lang]").forEach((b) => {
+    const on = b.dataset.lang === S.lang;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+    b.title = b.dataset.lang === "th" ? "ภาษาไทย" : "English";
+  });
   $("#themeBtn").textContent = S.theme === "dark" ? "☀️" : "🌙";
   $("#themeBtn").title = t("theme");
   $("#themeBtn").setAttribute("aria-label", t("theme"));
@@ -1497,8 +1501,10 @@ function bindGlobal() {
     }
   });
 
-  $("#langBtn").addEventListener("click", () => {
-    S.lang = S.lang === "th" ? "en" : "th";
+  $("#langSwitch").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-lang]");
+    if (!b || b.dataset.lang === S.lang) return;
+    S.lang = b.dataset.lang;
     LS.set("lang", S.lang);
     renderShell();
     rerender();

@@ -148,7 +148,6 @@ export const UI = {
   exportData: ["Export", "ส่งออก"],
   importData: ["Import", "นำเข้า"],
   theme: ["Toggle dark mode", "สลับโหมดมืด"],
-  lang: ["ภาษาไทย", "English"],
   loading: ["Loading the Starsea…", "กำลังโหลดทะเลดาว…"],
   loadError: ["Could not load data. Check your connection and reload.", "โหลดข้อมูลไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วโหลดหน้าใหม่"],
   credit: [
